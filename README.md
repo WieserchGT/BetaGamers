@@ -1,6 +1,5 @@
-![Node build](https://github.com/WieserchGT/BetaGamers/actions/workflows/node.yml/badge.svg)
+![Node build](https://github.com/WieserchGT/BetaGamers/actions/workflows/node.js.yml/badge.svg)
 ![Docker build](https://github.com/WieserchGT/BetaGamers/actions/workflows/docker.yml/badge.svg)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
 
 ![logo](https://github.com/WieserchGT/BetaGamers/blob/main/betagaming.jpg?raw=true)
 
@@ -12,14 +11,14 @@
 
 1. Discord Bot Token **[Guide](https://discordjs.guide/preparations/setting-up-a-bot-application.html#creating-your-bot)**  
    1.1. Enable 'Message Content Intent' in Discord Developer Portal
-2. Node.js 16.11.0 or newer
+2. Node.js 26.14.0 or newer
 
 ## Getting Started
 
 ```sh
 git clone https://github.com/WieserchGT/BetaGamers.git
 cd BetaGamers
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -28,7 +27,7 @@ Edit `.env` and set at least `TOKEN`.
 Run in development:
 
 ```sh
-npm run start
+npm run dev
 ```
 
 Run in production:
