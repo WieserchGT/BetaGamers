@@ -56,12 +56,12 @@ export default {
           .setStyle(ButtonStyle.Secondary)
       );
 
-    const response = await interaction.reply({
+    await interaction.reply({
       embeds: [warningEmbed],
       components: [confirmRow],
-      ephemeral: true,
-      fetchReply: true
+      ephemeral: true
     });
+    const response = await interaction.fetchReply();
 
     const collector = response.createMessageComponentCollector({
       componentType: ComponentType.Button,
