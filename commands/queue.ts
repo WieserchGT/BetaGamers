@@ -114,7 +114,7 @@ function generateQueueEmbed(interaction: CommandInteraction, songs: Song[]) {
 
     const embed = new EmbedBuilder()
       .setTitle(i18n.__("queue.embedTitle"))
-      .setThumbnail(interaction.guild?.iconURL()!)
+      .setThumbnail(interaction.guild?.iconURL() ?? null)
       .setColor("#F8AA2A")
       .setDescription(i18n.__mf("queue.embedCurrentSong", { title: songs[0].title, url: songs[0].url, info: info }))
       .setTimestamp();
