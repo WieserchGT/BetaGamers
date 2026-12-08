@@ -28,9 +28,9 @@ export default {
         value:
           new Date(seek * 1000).toISOString().substr(11, 8) +
           "[" +
-          splitBar(song.duration == 0 ? seek : song.duration, seek, 20)[0] +
+          splitBar(song.duration === 0 ? seek : song.duration, seek, 20)[0] +
           "]" +
-          (song.duration == 0 ? " ◉ LIVE" : new Date(song.duration * 1000).toISOString().substr(11, 8)),
+          (song.duration === 0 ? " â—‰ LIVE" : new Date(song.duration * 1000).toISOString().substr(11, 8)),
         inline: false
       });
 
@@ -44,3 +44,4 @@ export default {
     return interaction.reply({ embeds: [nowPlaying] });
   }
 };
+
