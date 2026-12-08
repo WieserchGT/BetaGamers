@@ -1,18 +1,15 @@
-require('dotenv/config');
+import "dotenv/config";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const fs = require('node:fs');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const root = dirname(fileURLToPath(import.meta.url));
+const distEntry = join(root, "dist", "index.js");
+const sourceEntry = join(root, "index.ts");
 
-const distEntry = path.join(__dirname, 'dist', 'index.js');
-const tsEntry = path.join(__dirname, 'index.ts');
-
-if (fs.existsSync(distEntry)) {
-	require(distEntry);
-} else {
-	import(pathToFileURL(tsEntry).href).catch((error) => {
-		console.error('No se pudo iniciar el bot: dist/index.js no existe y no fue posible cargar index.ts.');
-		console.error(error);
-		process.exit(1);
-	});
-}
+const entry = existsSync(distEntry) ? distEntry : sourceEntry;
+import(pathToFileURL(entry).href).catch((error) => {
+	console.error("No se pudo iniciar el bot: dist/index.js no existe y no fue posible cargar index.ts.");
+	console.error(error);
+	process.exit(1);
+});
