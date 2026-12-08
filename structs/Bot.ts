@@ -1,24 +1,3 @@
-import {
-  ApplicationCommandDataResolvable,
-  ChatInputCommandInteraction,
-  Client,
-  Collection,
-  Events,
-  Interaction,
-  REST,
-  Routes,
-  Snowflake
-} from "discord.js";
-import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import type { Command } from "../interfaces/Command.ts";
-import { checkPermissions, PermissionResult } from "../utils/checkPermissions.ts";
-import { config } from "../utils/config.ts";
-import { i18n } from "../utils/i18n.ts";
-import { MissingPermissionsException } from "../utils/MissingPermissionsException.ts";
-import { MusicQueue } from "./MusicQueue.ts";
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -33,7 +12,6 @@ export class Bot {
 
   public constructor(client: Client) {
     this.client = client;
-    this.client.login(config.TOKEN);
 
     this.client.on("ready", () => {
       console.log(`${this.client.user!.username} ready!`);
@@ -133,4 +111,3 @@ export class Bot {
     });
   }
 }
-
