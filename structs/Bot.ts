@@ -9,8 +9,8 @@ import {
   Routes,
   Snowflake
 } from "discord.js";
-import { readdirSync } from "fs";
-import { join } from "path";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Command } from "../interfaces/Command.ts";
 import { checkPermissions, PermissionResult } from "../utils/checkPermissions.ts";
@@ -20,13 +20,13 @@ import { MissingPermissionsException } from "../utils/MissingPermissionsExceptio
 import { MusicQueue } from "./MusicQueue.ts";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = __filename.substring(0, __filename.lastIndexOf("/"));
+const __dirname = dirname(__filename);
 
 export class Bot {
   public readonly prefix = "/";
   public readonly client: Client;
   public commands = new Collection<string, Command>();
-  public slashCommands = new Array<ApplicationCommandDataResolvable>();
+  public slashCommands = [] as ApplicationCommandDataResolvable[];
   public slashCommandsMap = new Collection<string, Command>();
   public cooldowns = new Collection<string, Collection<Snowflake, number>>();
   public queues = new Collection<Snowflake, MusicQueue>();
@@ -133,3 +133,4 @@ export class Bot {
     });
   }
 }
+
