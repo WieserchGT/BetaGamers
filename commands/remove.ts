@@ -28,14 +28,17 @@ export default {
     if (!removeArgs)
       return interaction.reply({ content: i18n.__mf("remove.usageReply", { prefix: bot.prefix }), ephemeral: true });
 
-    const songs = removeArgs.split(",").map((arg) => parseInt(arg));
+    const songs = removeArgs.split(",").map((arg) => parseInt(arg, 10));
 
     let removed: Song[] = [];
 
     if (pattern.test(removeArgs)) {
       queue.songs = queue.songs.filter((item, index) => {
-        if (songs.find((songIndex) => songIndex - 1 === index)) removed.push(item);
-        else return true;
+        if (songs.find((songIndex) => songIndex - 1 === index)) {
+          removed.push(item);
+          return false;
+        }
+        return true;
       });
 
       interaction.reply(
@@ -56,3 +59,4 @@ export default {
     }
   }
 };
+
