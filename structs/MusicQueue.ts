@@ -1,11 +1,4 @@
-import {
-  AudioPlayerStatus,
-  NoSubscriberBehavior,
-  VoiceConnectionDisconnectReason,
-  VoiceConnectionStatus,
-  createAudioPlayer,
-  entersState
-} from "@discordjs/voice";
+import { AudioPlayerStatus, NoSubscriberBehavior, VoiceConnectionStatus, createAudioPlayer } from "@discordjs/voice";
 import type {
   AudioPlayer,
   AudioPlayerPlayingState,
@@ -20,10 +13,9 @@ import {
   ButtonStyle,
   TextChannel
 } from "discord.js";
-import type { ButtonInteraction, CommandInteraction, GuildMember, Message } from "discord.js";
+import type { ButtonInteraction, CommandInteraction, GuildMember, Interaction, Message } from "discord.js";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { promisify } from "node:util";
 import { bot } from "../index.ts";
 import type { QueueOptions } from "../interfaces/QueueOptions.ts";
 import { config } from "../utils/config.ts";
@@ -31,6 +23,7 @@ import { i18n } from "../utils/i18n.ts";
 import { canModifyQueue } from "../utils/queue.ts";
 import { Song } from "./Song.ts";
 import { safeReply } from "../utils/safeReply.ts";
+import { waitForVoiceReady } from "../utils/voiceConnection.ts";
 
 const DEBUG_AUDIO = process.env.DEBUG_AUDIO === '1';
 const LAST_DEBUG_PATH = process.env.LAST_DEBUG_PATH;
@@ -49,7 +42,6 @@ const dlog = (...args: any[]) => {
   dwrite(line);
 };
 
-const wait = promisify(setTimeout);
 
 export class MusicQueue {
   public readonly interaction: CommandInteraction;
@@ -65,7 +57,6 @@ export class MusicQueue {
   public muted = false;
   public waitTimeout: NodeJS.Timeout | null;
   private queueLock = false;
-  private readyLock = false;
   private stopped = false;
 
   /**
@@ -86,18 +77,7 @@ export class MusicQueue {
       voiceStatus: this.connection.state.status
     });
 
-    const networkStateChangeHandler = (
-      oldNetworkState: VoiceConnectionState,
-      newNetworkState: VoiceConnectionState
-    ) => {
-      const newUdp = Reflect.get(newNetworkState, "udp");
-      clearInterval(newUdp?.keepAliveInterval);
-    };
-
-    this.connection.on("stateChange", async (oldState: VoiceConnectionState, newState: VoiceConnectionState) => {
-      Reflect.get(oldState, "networking")?.off("stateChange", networkStateChangeHandler);
-      Reflect.get(newState, "networking")?.on("stateChange", networkStateChangeHandler);
-
+    this.connection.on("stateChange", (oldState: VoiceConnectionState, newState: VoiceConnectionState) => {
       dlog('vc.state', {
         guildId: this.interaction.guildId,
         from: oldState.status,
@@ -106,47 +86,6 @@ export class MusicQueue {
         closeCode: (newState as any).closeCode,
         rejoinAttempts: this.connection.rejoinAttempts
       });
-
-      if (newState.status === VoiceConnectionStatus.Disconnected) {
-        if (newState.reason === VoiceConnectionDisconnectReason.WebSocketClose && newState.closeCode === 4014) {
-          try {
-            dlog('vc.disconnected.4014.stop');
-            this.stop();
-          } catch (e) {
-            console.log(e);
-            this.stop();
-          }
-        } else if (this.connection.rejoinAttempts < 5) {
-          const delay = (this.connection.rejoinAttempts + 1) * 5_000;
-          dlog('vc.rejoin.wait', { delay });
-          await wait(delay);
-          dlog('vc.rejoin.now');
-          this.connection.rejoin();
-        } else {
-          dlog('vc.destroy');
-          this.connection.destroy();
-        }
-      } else if (
-        !this.readyLock &&
-        (newState.status === VoiceConnectionStatus.Connecting || newState.status === VoiceConnectionStatus.Signalling)
-      ) {
-        this.readyLock = true;
-        try {
-          dlog('vc.entersState.waitReady.start');
-          await entersState(this.connection, VoiceConnectionStatus.Ready, 20_000);
-          dlog('vc.entersState.waitReady.ok');
-        } catch (err) {
-          dlog('vc.entersState.waitReady.fail', { err: (err as Error)?.message });
-          if (this.connection.state.status !== VoiceConnectionStatus.Destroyed) {
-            try {
-              dlog('vc.destroy.afterFail');
-              this.connection.destroy();
-            } catch {}
-          }
-        } finally {
-          this.readyLock = false;
-        }
-      }
     });
 
     this.player.on("stateChange", async (oldState: AudioPlayerState, newState: AudioPlayerState) => {
@@ -245,6 +184,7 @@ export class MusicQueue {
     }
 
     try {
+      await waitForVoiceReady(this.connection);
       const started = Date.now();
       const resource = await next.makeResource();
       const ms = Date.now() - started;
@@ -261,13 +201,13 @@ export class MusicQueue {
       console.error("Error in processQueue:", error);
       dlog('resource.fail', { message: (error as Error)?.message });
       this.songs.shift();
-      if (this.songs.length > 0) {
-        await this.processQueue();
-      } else {
-        this.stop();
-      }
     } finally {
       this.queueLock = false;
+    }
+
+    if (this.player.state.status === AudioPlayerStatus.Idle) {
+      if (this.songs.length > 0) this.processQueue();
+      else this.stop();
     }
   }
 
@@ -300,7 +240,7 @@ export class MusicQueue {
   }
 
   private async handleDecreaseVolume(interaction: ButtonInteraction): Promise<void> {
-    if (this.volume == 0) return;
+    if (this.volume === 0) return;
 
     if (!canModifyQueue(interaction.member as GuildMember)) return;
 
@@ -314,7 +254,7 @@ export class MusicQueue {
   }
 
   private async handleIncreaseVolume(interaction: ButtonInteraction): Promise<void> {
-    if (this.volume == 100) return;
+    if (this.volume === 100) return;
 
     if (!canModifyQueue(interaction.member as GuildMember)) return;
 
