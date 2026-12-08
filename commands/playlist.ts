@@ -53,7 +53,7 @@ export default {
       }
     }
 
-    let playlist;
+    let playlist: Playlist | null;
 
     try {
       playlist = await Playlist.from(argSongName!.split(" ")[0], argSongName!);
@@ -86,7 +86,9 @@ export default {
     }
 
     if (queue) {
-      playlist.data.forEach(song => queue.enqueue(song));
+      playlist.data.forEach((song) => {
+        queue.enqueue(song);
+      });
     } else {
       const newQueue = new MusicQueue({
         interaction,
@@ -99,7 +101,9 @@ export default {
       });
 
       bot.queues.set(interaction.guild!.id, newQueue);
-      playlist.data.forEach(song => newQueue.enqueue(song));
+      playlist.data.forEach((song) => {
+        newQueue.enqueue(song);
+      });
     }
 
     let playlistEmbed = new EmbedBuilder()
