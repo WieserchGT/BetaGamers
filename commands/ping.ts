@@ -1,6 +1,6 @@
 import { SlashCommandBuilder } from "discord.js";
 import type { ChatInputCommandInteraction } from "discord.js";
-import { i18n } from "../utils/i18n";
+import { i18n } from "../utils/i18n.ts";
 
 export default {
   data: new SlashCommandBuilder().setName("ping").setDescription(i18n.__("ping.description")),
