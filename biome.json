@@ -1,0 +1,24 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "commands/**",
+      "interfaces/**",
+      "structs/**",
+      "utils/**",
+      "tests/**",
+      "deploy-commands.ts",
+      "index.ts",
+      "index.js"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  }
+}
