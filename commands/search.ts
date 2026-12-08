@@ -6,7 +6,7 @@ import {
   StringSelectMenuInteraction
 } from "discord.js";
 import play from "play-dl";
-import { bot } from "..";
+import { bot } from "../index.ts";
 import { i18n } from "../utils/i18n.ts";
 
 export default {
@@ -25,7 +25,7 @@ export default {
 
     const search = query;
 
-    await interaction.reply("⏳ Loading...").catch(console.error);
+    await interaction.reply("â³ Loading...").catch(console.error);
 
     let results: any[] = [];
 
@@ -49,23 +49,23 @@ export default {
         "N/A";
       
       return {
-        label: video.title ? (video.title.length > 100 ? video.title.substring(0, 97) + "..." : video.title) : "Sin título",
+        label: video.title ? (video.title.length > 100 ? video.title.substring(0, 97) + "..." : video.title) : "Sin tÃ­tulo",
         value: index.toString(),
-        description: `Duración: ${duration}`
+        description: `DuraciÃ³n: ${duration}`
       };
     });
 
     const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId("search-select")
-        .setPlaceholder("Selecciona una canción")
+        .setPlaceholder("Selecciona una canciÃ³n")
         .setMinValues(1)
-        .setMaxValues(1) // Cambiado a 1 para evitar múltiples ejecuciones
+        .setMaxValues(1) // Cambiado a 1 para evitar mÃºltiples ejecuciones
         .addOptions(options)
     );
 
     const followUp = await interaction.followUp({
-      content: "🎵 Elige una canción para reproducir:",
+      content: "ðŸŽµ Elige una canciÃ³n para reproducir:",
       components: [row]
     });
 
@@ -76,10 +76,10 @@ export default {
       .then((selectInteraction) => {
         if (!(selectInteraction instanceof StringSelectMenuInteraction)) return;
 
-        const selectedIndex = parseInt(selectInteraction.values[0]);
+        const selectedIndex = parseInt(selectInteraction.values[0], 10);
         const selectedVideo = results[selectedIndex];
 
-        selectInteraction.update({ content: `⏳ Cargando: **${selectedVideo.title}**`, components: [] });
+        selectInteraction.update({ content: `â³ Cargando: **${selectedVideo.title}**`, components: [] });
 
         // Ejecutar el comando play con la URL seleccionada
         bot.slashCommandsMap
@@ -87,12 +87,13 @@ export default {
           .execute(interaction, selectedVideo.url)
           .catch((error: any) => {
             console.error("Error ejecutando play:", error);
-            selectInteraction.editReply({ content: "❌ Error al reproducir la canción seleccionada." });
+            selectInteraction.editReply({ content: "âŒ Error al reproducir la canciÃ³n seleccionada." });
           });
       })
       .catch((error) => {
-        console.error("Error en selección:", error);
-        interaction.editReply({ content: "⏰ Tiempo de selección agotado." }).catch(console.error);
+        console.error("Error en selecciÃ³n:", error);
+        interaction.editReply({ content: "â° Tiempo de selecciÃ³n agotado." }).catch(console.error);
       });
   }
 };
+
