@@ -1,4 +1,4 @@
-import move from "array-move";
+import { arrayMoveImmutable } from "array-move";
 import { SlashCommandBuilder } from "discord.js";
 import type { ChatInputCommandInteraction } from "discord.js";
 import { bot } from "../index.ts";
@@ -34,13 +34,13 @@ export default {
 
     let song = queue.songs[movefromArg - 1];
 
-    queue.songs = move(queue.songs, movefromArg - 1, movetoArg == 1 ? 1 : movetoArg - 1);
+    queue.songs = arrayMoveImmutable(queue.songs, movefromArg - 1, movetoArg === 1 ? 1 : movetoArg - 1);
 
     interaction.reply({
       content: i18n.__mf("move.result", {
         author: interaction.user.id,
         title: song.title,
-        index: movetoArg == 1 ? 1 : movetoArg
+        index: movetoArg === 1 ? 1 : movetoArg
       })
     });
   }
