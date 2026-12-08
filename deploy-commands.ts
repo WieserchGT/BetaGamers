@@ -1,8 +1,9 @@
 // deploy-commands.ts
 import { REST, Routes } from 'discord.js';
 import { config } from 'dotenv';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 config();
 
@@ -12,7 +13,7 @@ const clientId = process.env.CLIENT_ID!;
 const commands: any[] = [];
 
 // Cargar comandos desde la carpeta commands
-const commandsPath = path.join(__dirname, 'commands');
+const commandsPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'commands');
 const commandFiles = fs.readdirSync(commandsPath).filter(file => 
     file.endsWith('.js') || file.endsWith('.ts')
 );
@@ -24,7 +25,7 @@ for (const file of commandFiles) {
     console.log(`Procesando: ${file}`);
     
     try {
-        const commandModule = require(filePath);
+        const commandModule = await import(pathToFileURL(filePath).href);
         const command = commandModule.default || commandModule;
         
         if ('data' in command && 'execute' in command) {
@@ -51,7 +52,9 @@ const rest = new REST({ version: '10' }).setToken(token);
 
         console.log(`✅ ${data.length} comandos registrados exitosamente en Discord!`);
         console.log('Comandos registrados:');
-        data.forEach((cmd: any) => console.log(`   - ${cmd.name}`));
+        data.forEach((cmd: any) => {
+            console.log(`   - ${cmd.name}`);
+        });
         
     } catch (error) {
         console.error('Error registrando comandos:', error);
