@@ -27,7 +27,7 @@ export class Playlist {
       const videos = await playlistInfo.all_videos();
 
       const songs = videos
-        .filter((video: any) => video.title != "Private video" && video.title != "Deleted video")
+        .filter((video: any) => video.title !== "Private video" && video.title !== "Deleted video")
         .slice(0, config.MAX_PLAYLIST_SIZE - 1)
         .map((video: any) => {
           return new Song({
