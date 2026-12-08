@@ -6,9 +6,9 @@
   "type": "module",
   "author": "Erit Islami <eritislami@gmail.com>",
   "private": true,
-  "homepage": "https://github.com/eritislami/evobot",
-  "repository": "github:eritislami/evobot",
-  "bugs": "https://github.com/eritislami/evobot/issues",
+  "homepage": "https://github.com/WieserchGT/BetaGamers",
+  "repository": "github:WieserchGT/BetaGamers",
+  "bugs": "https://github.com/WieserchGT/BetaGamers/issues",
   "engines": {
     "node": ">=26.14.0"
   },
